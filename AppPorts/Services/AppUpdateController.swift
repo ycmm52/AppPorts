@@ -10,6 +10,9 @@ extension Notification.Name {
 final class AppUpdateController: ObservableObject {
     static let shared = AppUpdateController()
 
+    /// app-forge build: downloading/installing upstream releases is disabled.
+    static let appForgeDisablesUpdates = true
+
     @Published private(set) var isPreparing = false
     @Published private(set) var progress = 0.0
     @Published private(set) var prepared: PreparedAppUpdate?
@@ -72,6 +75,7 @@ final class AppUpdateController: ObservableObject {
     }
 
     func download(_ update: AppUpdateInfo, channel: UpdateChannel = .github) {
+        if Self.appForgeDisablesUpdates { return }
         guard !isPreparing, installToken == nil else { return }
         discardPrepared()
         version = update.version
@@ -136,6 +140,7 @@ final class AppUpdateController: ObservableObject {
     }
 
     func install(_ prepared: PreparedAppUpdate) {
+        if Self.appForgeDisablesUpdates { return }
         guard !isPreparing, installToken == nil else { return }
         guard let token = operations.begin() else {
             errorMessage = "还有任务尚未结束".localized

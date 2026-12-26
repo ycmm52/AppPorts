@@ -9,7 +9,9 @@ enum BackgroundAgentPreferences {
     }
 
     static func updateGuardianEnabled(defaults: UserDefaults = .standard) -> Bool {
-        defaults.object(forKey: updateGuardianKey) as? Bool ?? true
+        // app-forge build: update-guardian registration and --update-agent mode are disabled.
+        _ = defaults
+        return false
     }
 }
 

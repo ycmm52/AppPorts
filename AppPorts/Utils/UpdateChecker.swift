@@ -86,6 +86,9 @@ enum UpdateChannel: String {
 final class UpdateChecker {
     static let shared = UpdateChecker()
 
+    /// app-forge build: in-app update discovery is disabled; app-forge sync/notify is the update path.
+    private static let appForgeDisablesUpdates = true
+
     private static let defaultOfficialFeedURL = URL(string: "https://docs-appports.shimoko.com/latest.json")!
     private static let defaultChinaDownloadURL = URL(string: "https://file.shimoko.com/AppPorts")!
 
@@ -128,12 +131,14 @@ final class UpdateChecker {
 
     /// Background checks stay silent when no update can be offered.
     func checkForUpdates(channel: UpdateChannel = .official) async -> AppUpdateInfo? {
+        if Self.appForgeDisablesUpdates { return nil }
         if case let .available(update) = await checkForUpdatesResult(channel: channel) { return update }
         return nil
     }
 
     /// Manual checks distinguish a successful check from unavailable sources.
     func checkForUpdatesResult(channel: UpdateChannel = .official) async -> UpdateCheckResult {
+        if Self.appForgeDisablesUpdates { return .upToDate }
         guard let currentVersion = normalizedVersion(currentVersionProvider() ?? "") else {
             return .failed
         }
